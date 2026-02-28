@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports & Analytics Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f3f6;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .dashboard-title {
+            font-weight: 900;
+            font-size: 28px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .gradient-card {
+            border-radius: 10px;
+            padding: 20px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .blue { background: linear-gradient(135deg, #3a7bd5, #3a6073); }
+        .green { background: linear-gradient(135deg, #56ab2f, #a8e063); }
+        .orange { background: linear-gradient(135deg, #f7971e, #ffd200); }
+        .red { background: linear-gradient(135deg, #e53935, #e35d5b); }
+        .darkblue { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+        .teal { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+        .purple { background: linear-gradient(135deg, #654ea3, #eaafc8); }
+
+        .table thead {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .export-btn {
+            background: #4CAF50;
+            color: white;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .export-btn:hover {
+            background: #45a049;
+            color: white;
+        }
+
+        .filter-btn {
+            background: #2196F3;
+            color: white;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-weight: 700;
+            border: none;
+        }
+
+        .filter-btn:hover {
+            background: #1976D2;
+        }
+
+        .section-title {
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .control-height {
+            height: 42px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+
+        <div class="dashboard-title mb-2">
+            Reports & Analytics Dashboard
+        </div>
+
+        <form method="GET" class="d-flex justify-content-md-end align-items-center gap-2 flex-wrap">
+
+                <input type="date"
+                       name="start_date"
+                       class="form-control control-height"
+                       style="width:170px;"
+                       value="{{ request.GET.start_date }}">
+
+                <input type="date"
+                       name="end_date"
+                       class="form-control control-height"
+                       style="width:170px;"
+                       value="{{ request.GET.end_date }}">
+
+                <button type="submit"
+                        class="btn btn-primary control-height px"
+                        style="height:42px;">
+                    Filter
+                </button>
+
+                <a href="{% url 'export_csv' %}"
+                   class="btn btn-success"
+                   style="height:42px;">
+                    ↑ Export CSV
+                </a>
+
+            </form>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Shipment Summary -->
+        <div class="col-md-6">
+            <div class="section-card">
+                <div class="section-title">Shipment Summary</div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="gradient-card blue">
+                            <div>Total Shipments</div>
+                            <div class="stat-number">{{ total_shipments }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="gradient-card green">
+                            <div>Delivered</div>
+                            <div class="stat-number">{{ delivered }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="gradient-card orange">
+                            <div>Cancelled</div>
+                            <div class="stat-number">{{ cancelled }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="gradient-card red">
+                            <div>RTO</div>
+                            <div class="stat-number">{{ rto }}</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Revenue Summary -->
+        <div class="col-md-6">
+            <div class="section-card">
+                <div class="section-title">Revenue Summary</div>
+
+                <div class="gradient-card darkblue mb-3 text-center">
+                    <div>Total Revenue</div>
+                    <div class="stat-number">₹{{ total_revenue }}</div>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="gradient-card teal">
+                            <div>Cash Payments</div>
+                            <div class="stat-number">₹{{ cash_payments }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="gradient-card teal">
+                            <div>Online Payments</div>
+                            <div class="stat-number">₹{{ online_payments }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="gradient-card purple text-center">
+                            <div>Total Refund</div>
+                            <div class="stat-number">₹{{ refund_amount }}</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Driver Performance -->
+    <div class="section-card mt-4">
+        <div class="section-title">Driver Performance</div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Completed</th>
+                        <th>Attempts</th>
+                        <th>Success Rate (%)</th>
+                        <th>Earnings (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for driver in driver_data %}
+                    <tr>
+                        <td>{{ driver.name }}</td>
+                        <td>{{ driver.completed }}</td>
+                        <td>{{ driver.attempts }}</td>
+                        <td>{{ driver.success_rate }}%</td>
+                        <td>₹{{ driver.earnings }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No Data Available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
